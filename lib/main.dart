@@ -36,11 +36,26 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
   String _result = '0';
 
   static const List<String> _keys = [
-    'C', '⌫', '%', '÷',
-    '7', '8', '9', '×',
-    '4', '5', '6', '-',
-    '1', '2', '3', '+',
-    '±', '0', '.', '=',
+    'C',
+    '⌫',
+    '%',
+    '÷',
+    '7',
+    '8',
+    '9',
+    '×',
+    '4',
+    '5',
+    '6',
+    '-',
+    '1',
+    '2',
+    '3',
+    '+',
+    '±',
+    '0',
+    '.',
+    '=',
   ];
 
   void _onTap(String key) {
@@ -76,95 +91,100 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
     final scheme = Theme.of(context).colorScheme;
     return Scaffold(
       body: SafeArea(
-        child: Column(
-          children: [
-            Expanded(
-              flex: 2,
-              child: Container(
-                width: double.infinity,
-                alignment: Alignment.bottomRight,
-                padding: const EdgeInsets.all(24),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.end,
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    Text(
-                      _expression.isEmpty ? '0' : _expression,
-                      style: TextStyle(
-                        fontSize: 32,
-                        color: scheme.onSurfaceVariant,
-                      ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 480, maxHeight: 900),
+            child: Column(
+              children: [
+                Expanded(
+                  flex: 2,
+                  child: Container(
+                    width: double.infinity,
+                    alignment: Alignment.bottomRight,
+                    padding: const EdgeInsets.all(24),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.end,
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        Text(
+                          _expression.isEmpty ? '0' : _expression,
+                          style: TextStyle(
+                            fontSize: 32,
+                            color: scheme.onSurfaceVariant,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          _result,
+                          style: TextStyle(
+                            fontSize: 56,
+                            fontWeight: FontWeight.w600,
+                            color: scheme.onSurface,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ],
                     ),
-                    const SizedBox(height: 8),
-                    Text(
-                      _result,
-                      style: TextStyle(
-                        fontSize: 56,
-                        fontWeight: FontWeight.w600,
-                        color: scheme.onSurface,
-                      ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            Expanded(
-              flex: 3,
-              child: Padding(
-                padding: const EdgeInsets.all(12),
-                child: GridView.builder(
-                  physics: const NeverScrollableScrollPhysics(),
-                  itemCount: _keys.length,
-                  gridDelegate:
-                      const SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: 4,
-                    mainAxisSpacing: 10,
-                    crossAxisSpacing: 10,
-                    childAspectRatio: 1.1,
                   ),
-                  itemBuilder: (context, i) {
-                    final key = _keys[i];
-                    final isOperator = '÷×-+=%'.contains(key);
-                    final isAction = key == 'C' || key == '⌫' || key == '±';
-                    final Color background = key == '='
-                        ? scheme.primary
-                        : isOperator
+                ),
+                Expanded(
+                  flex: 3,
+                  child: Padding(
+                    padding: const EdgeInsets.all(12),
+                    child: GridView.builder(
+                      physics: const NeverScrollableScrollPhysics(),
+                      itemCount: _keys.length,
+                      gridDelegate:
+                          const SliverGridDelegateWithFixedCrossAxisCount(
+                            crossAxisCount: 4,
+                            mainAxisSpacing: 10,
+                            crossAxisSpacing: 10,
+                            childAspectRatio: 1.1,
+                          ),
+                      itemBuilder: (context, i) {
+                        final key = _keys[i];
+                        final isOperator = '÷×-+=%'.contains(key);
+                        final isAction = key == 'C' || key == '⌫' || key == '±';
+                        final Color background = key == '='
+                            ? scheme.primary
+                            : isOperator
                             ? scheme.primaryContainer
                             : isAction
-                                ? scheme.surfaceContainerHighest
-                                : scheme.surfaceContainerHigh;
-                    final Color foreground = key == '='
-                        ? scheme.onPrimary
-                        : isOperator
+                            ? scheme.surfaceContainerHighest
+                            : scheme.surfaceContainerHigh;
+                        final Color foreground = key == '='
+                            ? scheme.onPrimary
+                            : isOperator
                             ? scheme.onPrimaryContainer
                             : scheme.onSurface;
-                    return Material(
-                      color: background,
-                      borderRadius: BorderRadius.circular(16),
-                      child: InkWell(
-                        borderRadius: BorderRadius.circular(16),
-                        onTap: () => _onTap(key),
-                        child: Center(
-                          child: Text(
-                            key,
-                            style: TextStyle(
-                              fontSize: 24,
-                              fontWeight: FontWeight.w500,
-                              color: foreground,
+                        return Material(
+                          color: background,
+                          borderRadius: BorderRadius.circular(16),
+                          child: InkWell(
+                            borderRadius: BorderRadius.circular(16),
+                            onTap: () => _onTap(key),
+                            child: Center(
+                              child: Text(
+                                key,
+                                style: TextStyle(
+                                  fontSize: 24,
+                                  fontWeight: FontWeight.w500,
+                                  color: foreground,
+                                ),
+                              ),
                             ),
                           ),
-                        ),
-                      ),
-                    );
-                  },
+                        );
+                      },
+                    ),
+                  ),
                 ),
-              ),
+              ],
             ),
-          ],
+          ),
         ),
       ),
     );
