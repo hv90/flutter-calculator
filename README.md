@@ -39,5 +39,5 @@ flutter build web --release  # production web build
 ```
 
 Built with Flutter 3.44 / Dart 3.12. Targets Android, iOS, web and desktop.
-The web demo above is the production web build (`flutter build web --release`),
-published to GitHub Pages from the `gh-pages` branch.
+The web demo above is built and published to GitHub Pages automatically by
+[the Pages workflow](.github/workflows/deploy-web.yml) on every push to `master`.

@@ -35,27 +35,13 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
   String _expression = '';
   String _result = '0';
 
-  static const List<String> _keys = [
-    'C',
-    '⌫',
-    '%',
-    '÷',
-    '7',
-    '8',
-    '9',
-    '×',
-    '4',
-    '5',
-    '6',
-    '-',
-    '1',
-    '2',
-    '3',
-    '+',
-    '±',
-    '0',
-    '.',
-    '=',
+  // The keypad, row by row (5 rows x 4 keys).
+  static const List<List<String>> _rows = [
+    ['C', '⌫', '%', '÷'],
+    ['7', '8', '9', '×'],
+    ['4', '5', '6', '-'],
+    ['1', '2', '3', '+'],
+    ['±', '0', '.', '='],
   ];
 
   void _onTap(String key) {
@@ -93,96 +79,127 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 480, maxHeight: 900),
-            child: Column(
-              children: [
-                Expanded(
-                  flex: 2,
-                  child: Container(
-                    width: double.infinity,
-                    alignment: Alignment.bottomRight,
-                    padding: const EdgeInsets.all(24),
+            // Cap the width on wide screens; fill the height within vertical
+            // margins so the whole calculator always fits, never overflows.
+            constraints: const BoxConstraints(maxWidth: 480),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(12, 24, 12, 24),
+              child: Column(
+                children: [
+                  // Display: expression above, result below, bottom-right.
+                  Expanded(
+                    flex: 2,
+                    child: Container(
+                      width: double.infinity,
+                      alignment: Alignment.bottomRight,
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.bottomRight,
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.end,
+                          children: [
+                            Text(
+                              _expression.isEmpty ? '0' : _expression,
+                              style: TextStyle(
+                                fontSize: 32,
+                                color: scheme.onSurfaceVariant,
+                              ),
+                            ),
+                            const SizedBox(height: 8),
+                            Text(
+                              _result,
+                              style: TextStyle(
+                                fontSize: 56,
+                                fontWeight: FontWeight.w600,
+                                color: scheme.onSurface,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                  // Keypad: 5 rows that split the remaining height evenly, each
+                  // with 4 keys that split the width evenly. No fixed sizes, so
+                  // the buttons scale to whatever space is available.
+                  Expanded(
+                    flex: 5,
                     child: Column(
-                      mainAxisAlignment: MainAxisAlignment.end,
-                      crossAxisAlignment: CrossAxisAlignment.end,
                       children: [
-                        Text(
-                          _expression.isEmpty ? '0' : _expression,
-                          style: TextStyle(
-                            fontSize: 32,
-                            color: scheme.onSurfaceVariant,
+                        for (final row in _rows)
+                          Expanded(
+                            child: Row(
+                              children: [
+                                for (final key in row)
+                                  Expanded(
+                                    child: Padding(
+                                      padding: const EdgeInsets.all(5),
+                                      child: _KeypadButton(
+                                        label: key,
+                                        onTap: () => _onTap(key),
+                                      ),
+                                    ),
+                                  ),
+                              ],
+                            ),
                           ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                        const SizedBox(height: 8),
-                        Text(
-                          _result,
-                          style: TextStyle(
-                            fontSize: 56,
-                            fontWeight: FontWeight.w600,
-                            color: scheme.onSurface,
-                          ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
                       ],
                     ),
                   ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _KeypadButton extends StatelessWidget {
+  const _KeypadButton({required this.label, required this.onTap});
+
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final isOperator = '÷×-+=%'.contains(label);
+    final isAction = label == 'C' || label == '⌫' || label == '±';
+    final Color background = label == '='
+        ? scheme.primary
+        : isOperator
+        ? scheme.primaryContainer
+        : isAction
+        ? scheme.surfaceContainerHighest
+        : scheme.surfaceContainerHigh;
+    final Color foreground = label == '='
+        ? scheme.onPrimary
+        : isOperator
+        ? scheme.onPrimaryContainer
+        : scheme.onSurface;
+    return Material(
+      color: background,
+      borderRadius: BorderRadius.circular(16),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Center(
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Padding(
+              padding: const EdgeInsets.all(6),
+              child: Text(
+                label,
+                style: TextStyle(
+                  fontSize: 24,
+                  fontWeight: FontWeight.w500,
+                  color: foreground,
                 ),
-                Expanded(
-                  flex: 3,
-                  child: Padding(
-                    padding: const EdgeInsets.all(12),
-                    child: GridView.builder(
-                      physics: const NeverScrollableScrollPhysics(),
-                      itemCount: _keys.length,
-                      gridDelegate:
-                          const SliverGridDelegateWithFixedCrossAxisCount(
-                            crossAxisCount: 4,
-                            mainAxisSpacing: 10,
-                            crossAxisSpacing: 10,
-                            childAspectRatio: 1.1,
-                          ),
-                      itemBuilder: (context, i) {
-                        final key = _keys[i];
-                        final isOperator = '÷×-+=%'.contains(key);
-                        final isAction = key == 'C' || key == '⌫' || key == '±';
-                        final Color background = key == '='
-                            ? scheme.primary
-                            : isOperator
-                            ? scheme.primaryContainer
-                            : isAction
-                            ? scheme.surfaceContainerHighest
-                            : scheme.surfaceContainerHigh;
-                        final Color foreground = key == '='
-                            ? scheme.onPrimary
-                            : isOperator
-                            ? scheme.onPrimaryContainer
-                            : scheme.onSurface;
-                        return Material(
-                          color: background,
-                          borderRadius: BorderRadius.circular(16),
-                          child: InkWell(
-                            borderRadius: BorderRadius.circular(16),
-                            onTap: () => _onTap(key),
-                            child: Center(
-                              child: Text(
-                                key,
-                                style: TextStyle(
-                                  fontSize: 24,
-                                  fontWeight: FontWeight.w500,
-                                  color: foreground,
-                                ),
-                              ),
-                            ),
-                          ),
-                        );
-                      },
-                    ),
-                  ),
-                ),
-              ],
+              ),
             ),
           ),
         ),
