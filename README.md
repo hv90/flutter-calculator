@@ -41,3 +41,12 @@ flutter build web --release  # production web build
 Built with Flutter 3.44 / Dart 3.12. Targets Android, iOS, web and desktop.
 The web demo above is built and published to GitHub Pages automatically by
 [the Pages workflow](.github/workflows/deploy-web.yml) on every push to `master`.
+
+## License
+
+Released under the [MIT License](LICENSE), so you are free to use, fork and
+adapt the code, including for your own learning and projects.
+
+Flutter and the Flutter logo are trademarks of Google LLC. This project is an
+independent educational resource and is not affiliated with or endorsed by
+Google LLC.
